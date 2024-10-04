@@ -1,0 +1,8 @@
+Org: vlocins
+Version: 1.17.6
+PackageVersion: undefined
+Namespace: vlocity_ins
+Job: export.yaml
+Action: Export
+ProjectPath: ./vlocity
+Errors: None

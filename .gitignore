@@ -1,0 +1,5 @@
+vlocity-temp
+vlocity
+*.yaml
+VlocityBuildLog.yaml
+node_modules
