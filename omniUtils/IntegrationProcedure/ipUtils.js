@@ -5,6 +5,18 @@ const path = require('path');
 const renameMapFilePath = './omniUtils/IntegrationProcedure/renameMapIP.json';
 let renameMap = {};
 
+// Function to delete the rename map file if it exists
+function deleteRenameMapFile() {
+  try {
+    if (fs.existsSync(renameMapPath)) {
+      fs.unlinkSync(renameMapPath);
+      console.log(`${renameMapPath} has been deleted.`);
+    }
+  } catch (err) {
+    console.error(`Error deleting rename map file: ${err}`);
+  }
+}
+
 try {
   if (fs.existsSync(renameMapFilePath)) {
     renameMap = JSON.parse(fs.readFileSync(renameMapFilePath, 'utf8'));
@@ -111,6 +123,10 @@ function startProcess(basePath) {
 
 let basePath = process.argv[2] || './vlocity'; // Set a default path or handle it appropriately
 let finalPath = basePath + '/IntegrationProcedure/';
+
+// Delete the rename map file before starting the process
+deleteRenameMapFile();
+
 startProcess(finalPath);
 
 module.exports = {

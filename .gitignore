@@ -2,4 +2,5 @@ vlocity-temp
 vlocity
 *.yaml
 VlocityBuildLog.yaml
+VlocityBuildErrors.yaml
 node_modules

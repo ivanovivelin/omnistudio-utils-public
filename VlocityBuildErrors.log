@@ -1,5 +1,5 @@
-Org: vlocins
-Version: 1.17.6
+Org: fsc-sample
+Version: 1.16.1
 PackageVersion: undefined
 Namespace: vlocity_ins
 Job: export.yaml
