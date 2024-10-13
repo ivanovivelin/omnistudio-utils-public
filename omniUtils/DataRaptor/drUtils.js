@@ -5,25 +5,37 @@ const path = require('path');
 const renameMapPath = './omniUtils/DataRaptor/renameMapDR.json';
 let renameMap = {};
 
-// Function to delete the rename map file if it exists
-function deleteRenameMapFile() {
+// Function to empty the rename map file
+function emptyRenameMapFile() {
   try {
-    if (fs.existsSync(renameMapPath)) {
-      fs.unlinkSync(renameMapPath);
-      console.log(`${renameMapPath} has been deleted.`);
-    }
+    // Write an empty object {} to the file to clear it
+    fs.writeFileSync(renameMapPath, '{}', 'utf8');
+    console.log(`Rename map file ${renameMapPath} has been emptied.`);
   } catch (err) {
-    console.error(`Error deleting rename map file: ${err}`);
+    console.error(`Error emptying rename map file: ${err}`);
   }
 }
 
 // Load the existing rename map if it exists
-try {
-  if (fs.existsSync(renameMapPath)) {
-    renameMap = JSON.parse(fs.readFileSync(renameMapPath, 'utf8'));
+function loadRenameMap() {
+  try {
+    if (fs.existsSync(renameMapPath)) {
+      renameMap = JSON.parse(fs.readFileSync(renameMapPath, 'utf8'));
+      console.log('Rename map loaded:', renameMap);
+    }
+  } catch (err) {
+    console.error(`Error reading rename map: ${err}`);
   }
-} catch (err) {
-  console.error(`Error reading rename map: ${err}`);
+}
+
+// Helper function to save the rename map back to file
+async function saveRenameMap() {
+  try {
+    await fs.promises.writeFile(renameMapPath, JSON.stringify(renameMap, null, 2));
+    console.log('Rename map has been saved.');
+  } catch (err) {
+    console.error(`Error saving rename map: ${err}`);
+  }
 }
 
 // Function to update JSON content
@@ -44,184 +56,121 @@ function updateJsonContent(content, oldString, newString) {
 }
 
 // Process JSON content updates
-function processJsonUpdates(basePath, oldString, newString, callback) {
-  fs.readdir(basePath, (err, files) => {
-    if (err) return console.error(`Error reading directory: ${err}`);
+async function processJsonUpdates(basePath, oldString, newString) {
+  try {
+    const files = await fs.promises.readdir(basePath);
 
-    let processingOperations = [];
-
-    files.forEach((file) => {
+    const processingOperations = files.map(async (file) => {
       const filePath = path.join(basePath, file);
+      const stats = await fs.promises.stat(filePath);
 
-      processingOperations.push(new Promise((resolve, reject) => {
-        fs.stat(filePath, (err, stats) => {
-          if (err) return reject(`Error stating file: ${err}`);
+      if (stats.isDirectory()) {
+        await processJsonUpdates(filePath, oldString, newString);
+      } else if (stats.isFile() && path.extname(file) === '.json' && file.includes('DataPack.json')) {
+        const data = await fs.promises.readFile(filePath, 'utf8');
+        const jsonContent = JSON.parse(data);
+        const updatedContent = updateJsonContent(jsonContent, oldString, newString);
 
-          if (stats.isDirectory()) {
-            processJsonUpdates(filePath, oldString, newString, resolve);
-          } else if (stats.isFile() && path.extname(file) === '.json' && file.includes('DataPack.json')) {
-            fs.readFile(filePath, 'utf8', (err, data) => {
-              if (err) return reject(`Error reading file: ${err}`);
+        // Update the Name node within the JSON file
+        if (updatedContent.Name) {
+          updatedContent.Name = newString;
+        }
 
-              let jsonContent;
-              try {
-                jsonContent = JSON.parse(data);
-              } catch (err) {
-                return reject(`Error parsing JSON: ${err}`);
-              }
-
-              const updatedContent = updateJsonContent(jsonContent, oldString, newString);
-
-              // Update the Name node within the JSON file
-              if (updatedContent.Name) {
-                updatedContent.Name = newString;
-              }
-
-              fs.writeFile(filePath, JSON.stringify(updatedContent, null, 2), (err) => {
-                if (err) return reject(`Error writing file: ${err}`);
-                resolve();
-              });
-            });
-          } else {
-            resolve();
-          }
-        });
-      }));
+        await fs.promises.writeFile(filePath, JSON.stringify(updatedContent, null, 2));
+        console.log(`Updated JSON file: ${filePath}`);
+      }
     });
 
-    Promise.all(processingOperations)
-      .then(() => {
-        if (callback) callback();
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-  });
+    await Promise.all(processingOperations);
+  } catch (err) {
+    console.error(`Error processing JSON updates: ${err}`);
+  }
 }
 
-// Rename files
-function renameFiles(basePath, oldString, newString, callback) {
-  fs.readdir(basePath, (err, files) => {
-    if (err) return console.error(`Error reading directory: ${err}`);
+// Rename files and directories
+async function renameFiles(basePath, oldString, newString) {
+  try {
+    const files = await fs.promises.readdir(basePath);
 
-    let renameOperations = [];
-
-    files.forEach((file) => {
+    const renameOperations = files.map(async (file) => {
       const filePath = path.join(basePath, file);
       const newFilePath = path.join(basePath, file.split(oldString).join(newString));
 
-      renameOperations.push(new Promise((resolve, reject) => {
-        fs.stat(filePath, (err, stats) => {
-          if (err) return reject(`Error stating file: ${err}`);
+      const stats = await fs.promises.stat(filePath);
 
-          if (stats.isDirectory()) {
-            renameFiles(filePath, oldString, newString, () => {
-              if (file.includes(oldString)) {
-                fs.rename(filePath, newFilePath, (err) => {
-                  if (err) {
-                    if (err?.code === 'ENOTEMPTY') {
-                      console.warn(`Warning: Directory not empty, skipping renaming for ${filePath}`);
-                      resolve(); // Continue without rejecting the promise
-                    } else {
-                      return reject(`Error renaming directory: ${err}`);
-                    }
-                  }
-                  resolve();
-                });
-              } else {
-                resolve();
-              }
-            });
-          } else if (stats.isFile() && file.includes(oldString)) {
-            fs.rename(filePath, newFilePath, (err) => {
-              if (err) return reject(`Error renaming file: ${err}`);
-              resolve();
-            });
+      if (stats.isDirectory()) {
+        await renameFiles(filePath, oldString, newString); // Recursively rename files
+        if (file.includes(oldString)) {
+          if (fs.existsSync(newFilePath)) {
+            console.warn(`Warning: Directory already exists: ${newFilePath}. Skipping rename.`);
           } else {
-            resolve();
+            await fs.promises.rename(filePath, newFilePath);
+            console.log(`Renamed directory: ${filePath} -> ${newFilePath}`);
           }
-        });
-      }));
+        }
+      } else if (stats.isFile() && file.includes(oldString)) {
+        if (fs.existsSync(newFilePath)) {
+          console.warn(`Warning: File already exists: ${newFilePath}. Skipping rename.`);
+        } else {
+          await fs.promises.rename(filePath, newFilePath);
+          console.log(`Renamed file: ${filePath} -> ${newFilePath}`);
+        }
+      }
     });
 
-    Promise.all(renameOperations)
-      .then(() => {
-        if (callback) callback();
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-  });
+    await Promise.all(renameOperations);
+  } catch (err) {
+    console.error(`Error renaming files: ${err}`);
+  }
 }
 
 // Main function to start the process
-function startProcess(basePath) {
-  fs.readdir(basePath, (err, files) => {
-    if (err) return console.error(`Error reading directory: ${err}`);
+async function startProcess(basePath) {
+  try {
+    const files = await fs.promises.readdir(basePath);
 
-    let folderProcessingOperations = [];
-
-    files.forEach((file) => {
+    const folderProcessingOperations = files.map(async (file) => {
       const filePath = path.join(basePath, file);
-      
-      folderProcessingOperations.push(new Promise((resolve, reject) => {
-        fs.stat(filePath, (err, stats) => {
-          if (err) return reject(`Error stating file: ${err}`);
+      const stats = await fs.promises.stat(filePath);
 
-          // Only proceed if the folder contains an underscore and hasn't been renamed
-          if (stats.isDirectory() && file.includes('_') && !renameMap[file]) {
-            const oldString = file;
-            const newString = oldString.replace(/_/g, '');
+      // Only proceed if the folder contains an underscore and hasn't been renamed
+      if (stats.isDirectory() && file.includes('_')) {
+        const oldString = file;
+        const newString = oldString.replace(/_/g, '');
 
-            // Add to rename map only if it's a new renaming
-            if (!renameMap[oldString]) {
-              renameMap[oldString] = newString;
-            }
+        console.log(`Processing directory: ${oldString} -> ${newString}`);
 
-            processJsonUpdates(filePath, oldString, newString, () => {
-              renameFiles(filePath, oldString, newString, () => {
-                const newFilePath = path.join(basePath, newString);
-                fs.rename(filePath, newFilePath, (err) => {
-                  if (err) {
-                    if (err?.code === 'ENOTEMPTY') {
-                      console.warn(`Warning: Directory not empty, skipping renaming for ${filePath}`);
-                      resolve(); // Continue without rejecting the promise
-                    } else {
-                      return reject(`Error renaming directory: ${err}`);
-                    }
-                  }
-                  resolve();
-                });
-              });
-            });
-          } else {
-            // If folder doesn't need renaming, simply resolve
-            resolve();
-          }
-        });
-      }));
+        // Update JSON files and rename the folder
+        await processJsonUpdates(filePath, oldString, newString);
+        await renameFiles(filePath, oldString, newString);
+
+        const newFilePath = path.join(basePath, newString);
+
+        if (fs.existsSync(newFilePath)) {
+          console.warn(`Warning: Directory already exists: ${newFilePath}. Skipping rename.`);
+        } else {
+          await fs.promises.rename(filePath, newFilePath);
+          console.log(`Renamed directory: ${filePath} -> ${newFilePath}`);
+
+          // Update the renameMap and save it
+          renameMap[oldString] = newString;
+          await saveRenameMap();
+        }
+      } else {
+        console.log(`Skipping folder: ${file}`);
+      }
     });
 
-    Promise.all(folderProcessingOperations)
-      .then(() => {
-        // Write rename map to a file, appending new entries without overwriting existing ones
-        fs.writeFile(renameMapPath, JSON.stringify(renameMap, null, 2), (err) => {
-          if (err) console.error(`Error writing rename map file: ${err}`);
-          else console.log('Rename map file has been updated.');
-        });
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-  });
+    await Promise.all(folderProcessingOperations);
+  } catch (err) {
+    console.error(`Error processing folders: ${err}`);
+  }
 }
 
+// Start the process with the base path
 let basePath = process.argv[2] || './vlocity'; // Set a default path or handle it appropriately
 let finalPath = basePath + '/DataRaptor/';
-
-// Delete the rename map file before starting the process
-deleteRenameMapFile();
-
+emptyRenameMapFile();  // Ensure the map file is emptied at the start
 startProcess(finalPath);
 
 module.exports = {

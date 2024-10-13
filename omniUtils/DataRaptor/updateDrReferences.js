@@ -12,28 +12,53 @@ try {
   process.exit(1);
 }
 
-// Recursive function to update any matching values based on renameMap
-function recursiveUpdate(obj) {
+// Define exclusion rules
+const exclusionRules = {
+  keysWithChildNodes: [], // Keys with child nodes to exclude
+  keysWithoutChildNodes: ['Name'], // Keys without child nodes (simple values) to exclude
+  values: [], // Values to exclude from being updated
+  paths: [] // Paths to exclude from updates
+};
+
+// Helper function to determine if a key or path should be excluded
+function shouldExclude(key, path, value, hasChildNodes) {
+  if (hasChildNodes && exclusionRules.keysWithChildNodes.includes(key)) {
+    return true;
+  }
+  if (!hasChildNodes && exclusionRules.keysWithoutChildNodes.includes(key)) {
+    return true;
+  }
+  if (exclusionRules.paths.includes(path)) {
+    return true;
+  }
+  if (!hasChildNodes && exclusionRules.values.includes(value)) {
+    return true;
+  }
+  return false;
+}
+
+// Recursive function to update any matching values based on renameMap, respecting exclusion rules
+function recursiveUpdate(obj, currentPath = '') {
   let updated = false;
 
   // Check if the object is an array
   if (Array.isArray(obj)) {
     obj.forEach((item, index) => {
+      const itemPath = `${currentPath}[${index}]`;
       if (typeof item === 'object') {
-        updated = recursiveUpdate(item) || updated;
+        updated = recursiveUpdate(item, itemPath) || updated;
       } else if (typeof item === 'string') {
         // Check if the item is a JSON string
         const parsedJson = tryParseJson(item);
         if (parsedJson) {
-          const nestedUpdated = recursiveUpdate(parsedJson);
+          const nestedUpdated = recursiveUpdate(parsedJson, itemPath);
           if (nestedUpdated) {
             obj[index] = JSON.stringify(parsedJson);
             updated = true;
           }
         } else {
-          // Check if the string contains any renameMap values
           const newValue = replaceMatchingSubstring(item);
-          if (newValue !== item) {
+          if (newValue !== item && !shouldExclude(index, itemPath, item, false)) {
             obj[index] = newValue;
             updated = true;
           }
@@ -45,20 +70,27 @@ function recursiveUpdate(obj) {
   else if (typeof obj === 'object' && obj !== null) {
     Object.keys(obj).forEach((key) => {
       const value = obj[key];
+      const keyPath = currentPath ? `${currentPath}.${key}` : key;
+      const hasChildNodes = typeof value === 'object' && value !== null;
 
-      if (typeof value === 'object') {
-        updated = recursiveUpdate(value) || updated;
+      // Skip updating if the key or path is excluded
+      if (shouldExclude(key, keyPath, value, hasChildNodes)) {
+        console.log(`Skipping update for key: ${key}, path: ${keyPath}`);
+        return;
+      }
+
+      if (hasChildNodes) {
+        updated = recursiveUpdate(value, keyPath) || updated;
       } else if (typeof value === 'string') {
         // Check if the value is a JSON string
         const parsedJson = tryParseJson(value);
         if (parsedJson) {
-          const nestedUpdated = recursiveUpdate(parsedJson);
+          const nestedUpdated = recursiveUpdate(parsedJson, keyPath);
           if (nestedUpdated) {
             obj[key] = JSON.stringify(parsedJson);
             updated = true;
           }
         } else {
-          // Check if the string contains any renameMap values
           const newValue = replaceMatchingSubstring(value);
           if (newValue !== value) {
             obj[key] = newValue;

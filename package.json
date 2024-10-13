@@ -4,14 +4,15 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "export-omni": "vlocity -sfdx.username vlocins -job export.yaml packExport",
-    "deploy-omni": "vlocity -sfdx.username vlocins -job deploy.yaml packDeploy",
+    "export-omni": "vlocity -sfdx.username fsc-sample -job export.yaml packExport",
+    "deploy-omni": "vlocity -sfdx.username fsc-sample -job deploy.yaml packDeploy",
     "omni-rename-cards": "node ./omniUtils/FlexCard/flexCardUtils.js",
     "omni-rename-ip": "node ./omniUtils/IntegrationProcedure/ipUtils.js",
     "omni-rename-dr": "node ./omniUtils/DataRaptor/drUtils.js",
     "omni-rename-omniscript": "node ./omniUtils/OmniScript/omniscriptUtils.js",
     "omni-update-dr-references": "node ./omniUtils/DataRaptor/updateDrReferences.js",
-    "omni-update-ip-references": "node ./omniUtils/IntegrationProcedure/updateIpReferences.js"
+    "omni-update-ip-references": "node ./omniUtils/IntegrationProcedure/updateIpReferences.js",
+    "omni-update-cards-references": "node ./omniUtils/FlexCard/updateFlexCardReferences.js"
   },
   "bin": {
     "omnistudio-command-executor": "bin/cli.js"
