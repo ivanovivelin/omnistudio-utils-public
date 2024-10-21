@@ -4,3 +4,5 @@ vlocity
 VlocityBuildLog.yaml
 VlocityBuildErrors.yaml
 node_modules
+.vscode
+.sfdx
