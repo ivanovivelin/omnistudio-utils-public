@@ -1,6 +1,6 @@
 {
   "name": "@iivanov/omnistudio-utils",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -16,7 +16,7 @@
     "omni-update-omniscript-references": "node ./omniUtils/OmniScript/updateOmniScriptReferences.js"
   },
   "bin": {
-    "omnistudio-command-executor": "bin/cli.js"
+    "omnistudio-command-exec": "bin/cli.js"
   },
   "author": "Ivelin Ivanov",
   "private": false,

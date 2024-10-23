@@ -40,13 +40,31 @@ Note that you must install VBT/ IDX in order to export and deploy the updated co
 
 ## Usage
 
+The default source folder to be looked up is set to vlocity. You can pass the folder to the command if your folder name is different.
+
+Commands to rename:
+
 ```
-omnistudio-command-executor rename-ip ./vlocity
+omnistudio-command-exec rename-ip ./vlocity
 
-omnistudio-command-executor rename-dr ./vlocity
+omnistudio-command-exec rename-dm ./vlocity
 
-omnistudio-command-executor rename-cards ./vlocity
+omnistudio-command-exec rename-flex-cards ./vlocity
 
-omnistudio-command-executor rename-omniscript ./vlocity
+omnistudio-command-exec rename-omniscripts ./vlocity
+
+```
+
+Commands to update references:
+
+```
+
+omnistudio-command-exec update-dm-references ./vlocity
+
+omnistudio-command-exec update-ip-references ./vlocity
+
+omnistudio-command-exec update-flexcards-references ./vlocity
+
+omnistudio-command-exec update-omniscripts-references ./vlocity
 
 ```

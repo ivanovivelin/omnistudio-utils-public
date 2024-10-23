@@ -183,5 +183,6 @@ function startProcess(targetDirectories) {
 }
 
 // Run the script on the desired directories
-const targetDirectories = ['./vlocity/FlexCard/', './vlocity/OmniScript/', './vlocity/IntegrationProcedure/']; // Replace with actual paths
+let basePath = process.argv[2] || './vlocity'; // Set a default path or handle it appropriately
+const targetDirectories = [basePath + '/FlexCard/', basePath + '/OmniScript/', basePath + '/IntegrationProcedure/']; // Replace with actual paths
 startProcess(targetDirectories);
