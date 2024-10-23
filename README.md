@@ -1,12 +1,42 @@
 # omnistudio-utils
 
-This CLI allows you to perform several tasks around renaming of your OmniStudio components and more!
+This CLI allows you to perform tasks to rename OmniStudio components and removing special characters (mostly underscores) as part of your migration to Core and enabling Metadata API. After the renaming is done you can run additional commands to update cross references. 
+
+All actions are preformed locally based on content that is already downloaded using VBT / IDX. Once you are ready you can simply deploy the updated content into your Sandbox.
+
+Please note that the CLI only supports Core Objects, assuming you have already migrated from Package into Core Objects.
+
+Supported scenarios:
+
+- Rename IntegrationProcedure
+- Rename DataMappers
+- Rename OmniScripts
+- Rename FlexCards
+
+- Update IntegrationProcedure references
+    - In FlexCards
+    - In OmniScripts
+- Update DataMappers references
+    - In FlexCards
+    - In IntegrationProcedures
+    - In OmniScript
+- Update FlexCard references
+    - In FlexCards, directly embedded
+    - In OmniScripts
+- Update OmniScript references
+    - In Parent OmniScripts
+    - In FlexCards
+
+Patterns that are not supported yet: 
+
+- References of OmniScripts or FlexCards within a Custom LWC (2nd level dependencies)
+- References of FlexCards as Flyouts within another FlexCards.
 
 ## Install
 
     npm i @iivanov/omnistudio-utils
 
-Note that you must install your own dependencies for `lwc` and `@lwc/module-resolver`.
+Note that you must install VBT/ IDX in order to export and deploy the updated content.
 
 ## Usage
 

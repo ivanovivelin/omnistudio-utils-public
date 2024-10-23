@@ -17,7 +17,7 @@ const exclusionRules = {
   keysWithChildNodes: [], // Keys with child nodes to exclude
   keysWithoutChildNodes: ['Name'], // Keys without child nodes (simple values) to exclude
   values: [], // Values to exclude from being updated
-  paths: [] // Paths to exclude from updates
+  paths: ['OmniProcessElement'] // Paths to exclude from updates
 };
 
 // Helper function to determine if a key or path should be excluded

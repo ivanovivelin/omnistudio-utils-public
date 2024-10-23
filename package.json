@@ -12,7 +12,8 @@
     "omni-rename-omniscript": "node ./omniUtils/OmniScript/omniscriptUtils.js",
     "omni-update-dr-references": "node ./omniUtils/DataRaptor/updateDrReferences.js",
     "omni-update-ip-references": "node ./omniUtils/IntegrationProcedure/updateIpReferences.js",
-    "omni-update-cards-references": "node ./omniUtils/FlexCard/updateFlexCardReferences.js"
+    "omni-update-cards-references": "node ./omniUtils/FlexCard/updateFlexCardReferences.js",
+    "omni-update-omniscript-references": "node ./omniUtils/OmniScript/updateOmniScriptReferences.js"
   },
   "bin": {
     "omnistudio-command-executor": "bin/cli.js"

@@ -38,7 +38,7 @@ async function saveRenameMap() {
   }
 }
 
-// Function to update JSON content
+// Function to update JSON content (for DataPack.json)
 function updateJsonContent(content, newFolderName) {
   const parts = newFolderName.split('_');
   const type = parts[0];
@@ -50,13 +50,33 @@ function updateJsonContent(content, newFolderName) {
   return content;
 }
 
-// Process individual JSON files
-async function processJsonFiles(filePath, newFolderName) {
+// Function to check and update lwcName in any JSON file
+function checkAndUpdateLwcName(content) {
+  if (content.PropertySetConfig && content.PropertySetConfig.lwcName) {
+    let lwcName = content.PropertySetConfig.lwcName;
+    // If lwcName starts with 'cf', remove underscores
+    if (lwcName.startsWith('cf')) {
+      content.PropertySetConfig.lwcName = lwcName.replace(/_/g, '');
+      console.log(`Updated lwcName: ${lwcName} -> ${content.PropertySetConfig.lwcName}`);
+    }
+  }
+}
+
+// Process individual JSON files (for all JSON files)
+async function processJsonFiles(filePath, newFolderName, isDataPack = false) {
   try {
     const data = await fs.promises.readFile(filePath, 'utf8');
-    const jsonContent = JSON.parse(data);
-    const updatedContent = updateJsonContent(jsonContent, newFolderName);
-    await fs.promises.writeFile(filePath, JSON.stringify(updatedContent, null, 2));
+    let jsonContent = JSON.parse(data);
+
+    // Only update Type and SubType for DataPack.json files
+    if (isDataPack) {
+      jsonContent = updateJsonContent(jsonContent, newFolderName);
+    }
+
+    // Check and update lwcName for any JSON file
+    checkAndUpdateLwcName(jsonContent);
+
+    await fs.promises.writeFile(filePath, JSON.stringify(jsonContent, null, 2));
     console.log(`Updated JSON file: ${filePath}`);
   } catch (err) {
     console.error(`Error processing JSON file (${filePath}): ${err}`);
@@ -94,12 +114,16 @@ async function processFolder(basePath, folderName) {
     await fs.promises.rename(oldFolderPath, newFolderPath);
     console.log(`Renamed folder: ${oldFolderPath} -> ${newFolderPath}`);
 
-    // Process JSON files within the folder
+    // Process JSON files within the folder (all .json files)
     const files = await fs.promises.readdir(newFolderPath);
-    const jsonFiles = files.filter(file => file.endsWith('DataPack.json'));
+    const jsonFiles = files.filter(file => file.endsWith('.json')); // All .json files
 
     const fileProcessingOperations = jsonFiles.map(file => {
-      return processJsonFiles(path.join(newFolderPath, file), newFolderName);
+      const filePath = path.join(newFolderPath, file);
+      const isDataPack = file.endsWith('DataPack.json'); // Identify DataPack.json
+
+      // Process each file accordingly
+      return processJsonFiles(filePath, newFolderName, isDataPack);
     });
 
     await Promise.all(fileProcessingOperations);
