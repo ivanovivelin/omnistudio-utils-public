@@ -1,0 +1,8 @@
+Org: fsc-sample
+Version: 1.17.8
+PackageVersion: undefined
+Namespace: vlocity_ins
+Job: export.yaml
+Action: Export
+ProjectPath: ./vlocity
+Errors: None
