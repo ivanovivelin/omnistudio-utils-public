@@ -1,7 +1,7 @@
 {
   "name": "@iivanov/omnistudio-utils",
-  "version": "1.0.18",
-  "main": "dist/index.js", 
+  "version": "1.0.19",
+  "main": "dist/index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "export-omni": "vlocity -sfdx.username fsc-sample -job export.yaml packExport",
@@ -15,7 +15,7 @@
     "omni-update-cards-references": "node ./omniUtils/FlexCard/updateFlexCardReferences.js",
     "omni-update-omniscript-references": "node ./omniUtils/OmniScript/updateOmniScriptReferences.js",
     "build": "webpack",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build && chmod +x dist/cli.js"
   },
   "bin": {
     "omnistudio-command-exec": "dist/cli.js"
@@ -37,7 +37,7 @@
   },
   "files": [
     "dist/",
-    "README.md",    
+    "README.md",
     "LICENSE"
   ],
   "keywords": []
