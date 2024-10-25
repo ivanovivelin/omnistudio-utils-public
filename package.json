@@ -1,6 +1,6 @@
 {
   "name": "@iivanov/omnistudio-utils",
-  "version": "1.0.30",
+  "version": "1.0.32",
   "main": "dist/index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -26,7 +26,7 @@
   "dependencies": {
     "commander": "^12.1.0"
   },
-  "description": "OmniStudio CLI to help renaming components and update references.",
+  "description": "OmniStudio CLI to allow renaming components and update references.",
   "devDependencies": {
     "@babel/core": "^7.25.9",
     "@babel/preset-env": "^7.25.9",

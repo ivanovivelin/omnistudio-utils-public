@@ -65,12 +65,22 @@ function checkAndUpdateStateAction(stateAction) {
     return null; // Return null if no match is found
   }
 
+  function formatFlyoutLwc(value) {
+    return value
+      .replace(/\//g, "-")                // Replace slashes with hyphens
+      .replace(/([A-Z])/g, "-$1")         // Insert hyphen before each uppercase letter
+      .replace(/--+/g, "-")               // Replace any double hyphens with a single hyphen
+      .replace(/^-/, "")                  // Remove leading hyphen if any
+      .toLowerCase();                     // Convert to lowercase
+  }
+
   // Check if osName exists and apply the split-and-rename logic
   if (stateAction.osName) {
     const newName = splitAndRename(stateAction.osName);
     if (newName) {
       console.log(`Updating osName from ${stateAction.osName} to ${newName}`);
       stateAction.osName = newName;
+      stateAction.flyoutLwc = formatFlyoutLwc(newName); // Set flyoutLwc with formatted value
       updated = true;
     }
   }
