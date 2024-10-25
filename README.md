@@ -1,6 +1,6 @@
 # omnistudio-utils
 
-This CLI allows you to perform tasks to rename OmniStudio components and removing special characters (mostly underscores) as part of your migration to Core and enabling Metadata API. After the renaming is done you can run additional commands to update cross references. 
+This CLI allows you to perform tasks to rename OmniStudio components and remove special characters (mostly underscores) as part of your migration to Core and enabling Metadata API. After the renaming is done you can run additional commands to update cross references. 
 
 All actions are preformed locally based on content that is already downloaded using VBT / IDX. Once you are ready you can simply deploy the updated content into your Sandbox.
 
@@ -31,6 +31,7 @@ Patterns that are not supported yet:
 
 - References of OmniScripts or FlexCards within a Custom LWC (2nd level dependencies)
 - References of FlexCards as Flyouts within another FlexCards.
+- Set custom patterns for renaming. Currently all special characters and underscores are automatically removed.
 
 ## Install
 
@@ -42,7 +43,8 @@ Note that you must install VBT/ IDX in order to export and deploy the updated co
 
 The default source folder to be looked up is set to `./vlocity`. You can pass the folder to the command if your folder name is different.
 
-Commands to rename components (provide the path to the root folder and not modify the names of the folders created by VBT during export)
+Please note that you first need to execute the rename commands and then those to update references. Each Rename command will create a local JSON map file with the source and taret names to be used for the Reference commands. 
+
 
 Rename IntegrationProcedures: 
 
@@ -70,19 +72,25 @@ npx omnistudio-command-exec rename-omniscripts ./vlocity
 ```
 
 
-Commands to update references based on the created Maps:
+Update DataMappers references: 
 
 ```
 npx omnistudio-command-exec update-dm-references ./vlocity
 ```
 
+Update IntegrationProcedure references: 
+
 ```
 npx omnistudio-command-exec update-ip-references ./vlocity
 ```
 
+Update FlexCards references: 
+
 ```
 npx omnistudio-command-exec update-flex-cards-references ./vlocity
 ```
+
+Update OmniScripts references: 
 
 ```
 npx omnistudio-command-exec update-omniscripts-references ./vlocity
