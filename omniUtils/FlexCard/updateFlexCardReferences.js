@@ -2,15 +2,8 @@ const fs = require('fs');
 const path = require('path');
 
 // Load the rename map
-const renameMapPath = './omniUtils/FlexCard/renameMapFlexCard.json'; // Adjust the path as needed
+const renameMapPath = path.resolve(process.cwd(), './omniUtils/FlexCard/renameMapFlexCard.json');
 let renameMap = {};
-
-try {
-  renameMap = JSON.parse(fs.readFileSync(renameMapPath, 'utf8'));
-} catch (err) {
-  console.error(`Error reading rename map: ${err}`);
-  process.exit(1);
-}
 
 // Define exclusion rules
 const exclusionRules = {
@@ -233,7 +226,15 @@ function processJsonFiles(basePath, callback) {
 }
 
 // Main function to start the process
-function startProcess(targetDirectories) {
+function startProcess(basePath) {
+  let targetDirectories = [basePath + '/FlexCard/', basePath + '/OmniScript/'];
+  try {
+    renameMap = JSON.parse(fs.readFileSync(renameMapPath, 'utf8'));
+  } catch (err) {
+    console.error(`Could not found rename map json file: ${err}, the process will exit.`);
+    process.exit(1);
+  }
+
   let dirProcessingOperations = [];
 
   targetDirectories.forEach((directory) => {
@@ -251,7 +252,6 @@ function startProcess(targetDirectories) {
     });
 }
 
-// Run the script on the desired directories
-let basePath = process.argv[2] || './vlocity'; // Set a default path or handle it appropriately
-const targetDirectories = [basePath + '/FlexCard/', basePath + '/OmniScript/'];
-startProcess(targetDirectories);
+module.exports = {
+  startProcess
+};

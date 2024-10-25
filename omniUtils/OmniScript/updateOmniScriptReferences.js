@@ -2,15 +2,11 @@ const fs = require("fs");
 const path = require("path");
 
 // Load the rename map from renameMapOmni.json
-const renameMapPath = "./omniUtils/OmniScript/renameMapOmni.json"; // Adjust the path as needed
+const renameMapPath = path.resolve(
+  process.cwd(),
+  "./omniUtils/OmniScript/renameMapOmni.json"
+);
 let renameMap = {};
-
-try {
-  renameMap = JSON.parse(fs.readFileSync(renameMapPath, "utf8"));
-} catch (err) {
-  console.error(`Error reading rename map: ${err}`);
-  process.exit(1);
-}
 
 // Function to check and update Type, SubType, and Language in PropertySetConfig
 function checkRenameMapOmni(jsonContent) {
@@ -57,15 +53,15 @@ function checkAndUpdateStateAction(stateAction) {
 
   function splitAndRename(value) {
     const combined = value.split("/").join("_"); // Split by '/' and join by '_'
-    
+
     // Check the rename map for the transformed value
     const renamedValue = renameMap[combined];
-  
+
     // If a match is found, transform it back from value1_value2_value3 to value1/value2/value3
     if (renamedValue) {
       return renamedValue.split("_").join("/"); // Transform it back to the original format
     }
-  
+
     return null; // Return null if no match is found
   }
 
@@ -190,7 +186,16 @@ function processJsonFiles(basePath, callback) {
 }
 
 // Main function to start the process
-function startProcess(targetDirectories) {
+function startProcess(basePath) {
+  try {
+    renameMap = JSON.parse(fs.readFileSync(renameMapPath, "utf8"));
+  } catch (err) {
+    console.error(
+      `Could not found rename map json file: ${err}, the process will exit.`
+    );
+    process.exit(1);
+  }
+  let targetDirectories = [basePath + "/OmniScript/", basePath + "/FlexCard/"]; // Add more paths as needed
   let dirProcessingOperations = [];
 
   targetDirectories.forEach((directory) => {
@@ -210,7 +215,6 @@ function startProcess(targetDirectories) {
     });
 }
 
-// Run the script on the desired directories
-let basePath = process.argv[2] || './vlocity'; // Set a default path or handle it appropriately
-const targetDirectories = [basePath + '/OmniScript/', basePath + '/FlexCard/']; // Add more paths as needed
-startProcess(targetDirectories);
+module.exports = {
+  startProcess,
+};

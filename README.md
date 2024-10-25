@@ -42,50 +42,50 @@ Note that you must install VBT/ IDX in order to export and deploy the updated co
 
 The default source folder to be looked up is set to `./vlocity`. You can pass the folder to the command if your folder name is different.
 
-Commands to rename:
+Commands to rename components (provide the path to the root folder and not modify the names of the folders created by VBT during export)
 
 Rename IntegrationProcedures: 
 
 ```
-omnistudio-command-exec rename-ip ./vlocity
+npx omnistudio-command-exec rename-ip ./vlocity
 ```
 
 
 Rename DataMappers: 
 
 ```
-omnistudio-command-exec rename-dm ./vlocity
+npx omnistudio-command-exec rename-dm ./vlocity
 ```
 
 Rename FlexCards: 
 
 ```
-omnistudio-command-exec rename-flex-cards ./vlocity
+npx omnistudio-command-exec rename-flex-cards ./vlocity
 ```
 
 Rename OmniScripts: 
 
 ```
-omnistudio-command-exec rename-omniscripts ./vlocity
+npx omnistudio-command-exec rename-omniscripts ./vlocity
 ```
 
 
-Commands to update references:
+Commands to update references based on the created Maps:
 
 ```
-omnistudio-command-exec update-dm-references ./vlocity
-```
-
-```
-omnistudio-command-exec update-ip-references ./vlocity
+npx omnistudio-command-exec update-dm-references ./vlocity
 ```
 
 ```
-omnistudio-command-exec update-flexcards-references ./vlocity
+npx omnistudio-command-exec update-ip-references ./vlocity
 ```
 
 ```
-omnistudio-command-exec update-omniscripts-references ./vlocity
+npx omnistudio-command-exec update-flex-cards-references ./vlocity
+```
+
+```
+npx omnistudio-command-exec update-omniscripts-references ./vlocity
 ```
 
 Once you are done, you can deploy to your target using VBT.

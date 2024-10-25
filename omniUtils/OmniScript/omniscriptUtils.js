@@ -2,36 +2,35 @@ const fs = require('fs');
 const path = require('path');
 
 // Load the existing rename map if it exists
-const renameMapFilePath = './omniUtils/OmniScript/renameMapOmni.json';
+// const renameMapFilePath = './omniUtils/OmniScript/renameMapOmni.json';
+const renameMapPath = path.resolve(process.cwd(), './omniUtils/OmniScript/renameMapOmni.json');
+const directoryPath = path.dirname(renameMapPath);
 let renameMap = {};
+
+// Function to ensure a directory exists
+function ensureDirectoryExists(directoryPath) {
+  if (!fs.existsSync(directoryPath)) {
+    fs.mkdirSync(directoryPath, { recursive: true }); // Create directory, including parent directories
+  }
+}
 
 // Function to empty the rename map file
 function emptyRenameMapFile() {
   try {
+    ensureDirectoryExists(directoryPath); // Ensure the directory exists
+
     // Write an empty object {} to the file to clear it
-    fs.writeFileSync(renameMapFilePath, '{}', 'utf8');
-    console.log(`Rename map file ${renameMapFilePath} has been emptied.`);
+    fs.writeFileSync(renameMapPath, '{}', 'utf8');
+    console.log(`Rename map file ${renameMapPath} has been emptied.`);
   } catch (err) {
     console.error(`Error emptying rename map file: ${err}`);
-  }
-}
-
-// Load the existing rename map if it exists
-function loadRenameMap() {
-  try {
-    if (fs.existsSync(renameMapFilePath)) {
-      renameMap = JSON.parse(fs.readFileSync(renameMapFilePath, 'utf8'));
-      console.log('Rename map loaded:', renameMap);
-    }
-  } catch (err) {
-    console.error(`Error reading rename map: ${err}`);
   }
 }
 
 // Helper function to save the rename map back to file
 async function saveRenameMap() {
   try {
-    await fs.promises.writeFile(renameMapFilePath, JSON.stringify(renameMap, null, 2));
+    await fs.promises.writeFile(renameMapPath, JSON.stringify(renameMap, null, 2));
     console.log('Rename map has been saved.');
   } catch (err) {
     console.error(`Error saving rename map: ${err}`);
@@ -139,6 +138,8 @@ async function processFolder(basePath, folderName) {
 // Main function to start processing
 async function startProcess(basePath) {
   try {
+    emptyRenameMapFile();
+    basePath = basePath + '/OmniScript/';
     const folders = await fs.promises.readdir(basePath);
 
     const folderProcessingOperations = folders.map(async (folder) => {
@@ -158,13 +159,6 @@ async function startProcess(basePath) {
     console.error(`Error processing folders: ${err}`);
   }
 }
-
-// Start the process with the base path
-let basePath = process.argv[2] || './vlocity'; // Set a default path or handle it appropriately
-let finalPath = basePath + '/OmniScript/';
-
-emptyRenameMapFile();  // Ensure the map file is emptied at the start
-startProcess(finalPath);
 
 module.exports = {
   startProcess

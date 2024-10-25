@@ -1,13 +1,23 @@
 const fs = require('fs');
 const path = require('path');
 
-// Load the existing rename map
-const renameMapPath = './omniUtils/DataRaptor/renameMapDR.json';
+// Path to the rename map JSON file
+const renameMapPath = path.resolve(process.cwd(), './omniUtils/DataRaptor/renameMapDR.json');
+const directoryPath = path.dirname(renameMapPath);
 let renameMap = {};
+
+// Function to ensure a directory exists
+function ensureDirectoryExists(directoryPath) {
+  if (!fs.existsSync(directoryPath)) {
+    fs.mkdirSync(directoryPath, { recursive: true }); // Create directory, including parent directories
+  }
+}
 
 // Function to empty the rename map file
 function emptyRenameMapFile() {
   try {
+    ensureDirectoryExists(directoryPath); // Ensure the directory exists
+
     // Write an empty object {} to the file to clear it
     fs.writeFileSync(renameMapPath, '{}', 'utf8');
     console.log(`Rename map file ${renameMapPath} has been emptied.`);
@@ -16,21 +26,11 @@ function emptyRenameMapFile() {
   }
 }
 
-// Load the existing rename map if it exists
-function loadRenameMap() {
-  try {
-    if (fs.existsSync(renameMapPath)) {
-      renameMap = JSON.parse(fs.readFileSync(renameMapPath, 'utf8'));
-      console.log('Rename map loaded:', renameMap);
-    }
-  } catch (err) {
-    console.error(`Error reading rename map: ${err}`);
-  }
-}
-
 // Helper function to save the rename map back to file
 async function saveRenameMap() {
   try {
+    ensureDirectoryExists(path.dirname(renameMapPath)); // Ensure the directory exists
+
     await fs.promises.writeFile(renameMapPath, JSON.stringify(renameMap, null, 2));
     console.log('Rename map has been saved.');
   } catch (err) {
@@ -126,6 +126,9 @@ async function renameFiles(basePath, oldString, newString) {
 
 // Main function to start the process
 async function startProcess(basePath) {
+  emptyRenameMapFile();
+  basePath = basePath + '/DataRaptor/';
+  // console.log('startProcess', basePath);
   try {
     const files = await fs.promises.readdir(basePath);
 
@@ -166,12 +169,6 @@ async function startProcess(basePath) {
     console.error(`Error processing folders: ${err}`);
   }
 }
-
-// Start the process with the base path
-let basePath = process.argv[2] || './vlocity'; // Set a default path or handle it appropriately
-let finalPath = basePath + '/DataRaptor/';
-emptyRenameMapFile();  // Ensure the map file is emptied at the start
-startProcess(finalPath);
 
 module.exports = {
   startProcess
