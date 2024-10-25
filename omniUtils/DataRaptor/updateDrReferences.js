@@ -68,7 +68,7 @@ function recursiveUpdate(obj, currentPath = '') {
 
       // Skip updating if the key or path is excluded
       if (shouldExclude(key, keyPath, value, hasChildNodes)) {
-        console.log(`Skipping update for key: ${key}, path: ${keyPath}`);
+        // console.log(`Skipping update for key: ${key}, path: ${keyPath}`);
         return;
       }
 

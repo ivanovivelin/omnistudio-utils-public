@@ -52,7 +52,7 @@ function updateLwcNode(lwcNode, fileName) {
       const currentValue = lwcNode[key];
       const remainingPart = extractSubstringAfterUnderscore(currentValue);
       const newValue = `cf${fileName}${remainingPart}`;
-      console.log(`Updating '${key}' from '${currentValue}' to '${newValue}'`);
+      // console.log(`Updating '${key}' from '${currentValue}' to '${newValue}'`);
       lwcNode[key] = newValue; // Update the value with cf + fileName + remaining part
     }
   });

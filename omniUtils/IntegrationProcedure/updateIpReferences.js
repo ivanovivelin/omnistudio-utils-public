@@ -69,7 +69,7 @@ function recursiveUpdate(obj, currentPath = '') {
 
       // Skip updating if the key or path is excluded
       if (shouldExclude(key, keyPath, value, hasChildNodes)) {
-        console.log(`Skipping update for key: ${key}, path: ${keyPath}`);
+        // console.log(`Skipping update for key: ${key}, path: ${keyPath}`);
         return;
       }
 
@@ -165,7 +165,7 @@ function startProcess(basePath) {
     console.error(`Could not found rename map json file: ${err}, the process will exit.`);
     process.exit(1);
   }
-  
+
   let dirProcessingOperations = [];
 
   targetDirectories.forEach((directory) => {

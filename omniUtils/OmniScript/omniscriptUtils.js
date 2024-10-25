@@ -56,7 +56,7 @@ function checkAndUpdateLwcName(content) {
     // If lwcName starts with 'cf', remove underscores
     if (lwcName.startsWith('cf')) {
       content.PropertySetConfig.lwcName = lwcName.replace(/_/g, '');
-      console.log(`Updated lwcName: ${lwcName} -> ${content.PropertySetConfig.lwcName}`);
+      // console.log(`Updated lwcName: ${lwcName} -> ${content.PropertySetConfig.lwcName}`);
     }
   }
 }

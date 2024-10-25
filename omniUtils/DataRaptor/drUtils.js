@@ -32,7 +32,7 @@ async function saveRenameMap() {
     ensureDirectoryExists(path.dirname(renameMapPath)); // Ensure the directory exists
 
     await fs.promises.writeFile(renameMapPath, JSON.stringify(renameMap, null, 2));
-    console.log('Rename map has been saved.');
+    // console.log('Rename map has been saved.');
   } catch (err) {
     console.error(`Error saving rename map: ${err}`);
   }

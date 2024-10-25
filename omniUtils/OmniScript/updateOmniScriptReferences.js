@@ -25,7 +25,7 @@ function checkRenameMapOmni(jsonContent) {
 
     // Check if the combined key exists in the rename map
     if (renameMap[combined]) {
-      console.log(`Match found in renameMapOmni for: ${combined}`);
+      // console.log(`Match found in renameMapOmni for: ${combined}`);
       const newValues = renameMap[combined].split("_");
 
       // Update only Type, SubType, and Language
@@ -78,7 +78,7 @@ function checkAndUpdateStateAction(stateAction) {
   if (stateAction.osName) {
     const newName = splitAndRename(stateAction.osName);
     if (newName) {
-      console.log(`Updating osName from ${stateAction.osName} to ${newName}`);
+      // console.log(`Updating osName from ${stateAction.osName} to ${newName}`);
       stateAction.osName = newName;
       stateAction.flyoutLwc = formatFlyoutLwc(newName); // Set flyoutLwc with formatted value
       updated = true;
@@ -89,9 +89,10 @@ function checkAndUpdateStateAction(stateAction) {
   if (stateAction.omniType && stateAction.omniType.Name) {
     const newName = splitAndRename(stateAction.omniType.Name);
     if (newName) {
+        /*
       console.log(
         `Updating omniType.Name from ${stateAction.omniType.Name} to ${newName}`
-      );
+      );*/
       stateAction.omniType.Name = newName;
       updated = true;
     }
