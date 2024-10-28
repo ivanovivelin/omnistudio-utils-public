@@ -1,19 +1,12 @@
 {
   "name": "@iivanov/omnistudio-utils",
-  "version": "1.0.37",
+  "homepage": "https://github.com/ivanovivelin/omnistudio-utils-public",
+  "version": "1.0.42",
   "main": "dist/index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "export-omni": "vlocity -sfdx.username fsc-sample -job export.yaml packExport",
     "deploy-omni": "vlocity -sfdx.username fsc-sample -job deploy.yaml packDeploy",
-    "omni-rename-cards": "node ./omniUtils/FlexCard/flexCardUtils.js",
-    "omni-rename-ip": "node ./omniUtils/IntegrationProcedure/ipUtils.js",
-    "omni-rename-dr": "node ./omniUtils/DataRaptor/drUtils.js",
-    "omni-rename-omniscript": "node ./omniUtils/OmniScript/omniscriptUtils.js",
-    "omni-update-dr-references": "node ./omniUtils/DataRaptor/updateDrReferences.js",
-    "omni-update-ip-references": "node ./omniUtils/IntegrationProcedure/updateIpReferences.js",
-    "omni-update-cards-references": "node ./omniUtils/FlexCard/updateFlexCardReferences.js",
-    "omni-update-omniscript-references": "node ./omniUtils/OmniScript/updateOmniScriptReferences.js",
     "build": "webpack",
     "prepublishOnly": "npm run build && chmod +x dist/cli.js"
   },
@@ -26,7 +19,7 @@
   "dependencies": {
     "commander": "^12.1.0"
   },
-  "description": "OmniStudio CLI to allow renaming components and update references.",
+  "description": "OmniStudio CLI to allow renaming components and updating references.",
   "devDependencies": {
     "@babel/core": "^7.25.9",
     "@babel/preset-env": "^7.25.9",

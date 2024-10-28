@@ -2,7 +2,7 @@
 
 This CLI allows you to perform tasks to rename OmniStudio components and remove special characters (mostly underscores) as part of your migration to Core and allow you to enable the Metadata API. After the renaming is done you can run additional commands to update cross references. 
 
-Here is how the Uniq Name is constructed :
+Here is how the Unique Name is constructed :
 
 | Component               | Object            | Fields That Create Unique Name  |
 |-------------------------|-------------------|---------------------------------|
@@ -12,11 +12,12 @@ Here is how the Uniq Name is constructed :
 | Flexcards               | OmniUiCard        | Name                            |
 
 
-Disclaimer: This CLI is not an offical module from Salesforce. It was created with the intent of distributing certain uitlility capabilities. Use it at your own risk.
 
-All actions are preformed locally based on content that is already downloaded using VBT / IDX. Once you are ready you can simply deploy the updated content into your Sandbox.
+All actions are performed locally based on content that is already downloaded using VBT / IDX. Once you are ready you can simply deploy the updated content into your Sandbox.
 
 Please note that the CLI only supports Core Objects, assuming you have already migrated from Package into Core Objects for which you can use : https://www.npmjs.com/package/@salesforce/plugin-omnistudio-migration-tool
+
+Disclaimer: This CLI is not an official module from Salesforce. It was created with the intent of distributing certain utility capabilities. Use it at your own risk.
 
 Supported scenarios:
 
