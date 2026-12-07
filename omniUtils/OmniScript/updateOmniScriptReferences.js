@@ -1,5 +1,7 @@
 const fs = require("fs");
 const path = require("path");
+const { reportError } = require("../shared/dataPack.js");
+const { formatOf } = require("../shared/format.js");
 
 // Load the rename map from renameMapOmni.json
 const renameMapPath = path.resolve(
@@ -10,15 +12,20 @@ let renameMap = {};
 
 // Function to check and update Type, SubType, and Language in PropertySetConfig
 function checkRenameMapOmni(jsonContent) {
+  // Field names differ between Core (Type, PropertySetConfig) and the package
+  // (%vlocity_namespace%__Type__c, %vlocity_namespace%__PropertySet__c); the property set inside is the same.
+  const fields = formatOf(jsonContent);
+  const propertySet = jsonContent[fields.propertySet];
   if (
-    jsonContent.Type === "OmniScript" &&
-    jsonContent.VlocityRecordSObjectType === "OmniProcessElement" &&
-    jsonContent.PropertySetConfig
+    jsonContent[fields.type] === "OmniScript" &&
+    jsonContent.VlocityRecordSObjectType === fields.elementSObject &&
+    propertySet &&
+    typeof propertySet === "object"
   ) {
-    const { Type, Language } = jsonContent.PropertySetConfig;
+    const { Type, Language } = propertySet;
 
     // Access "Sub Type" using bracket notation
-    let SubType = jsonContent.PropertySetConfig["Sub Type"];
+    let SubType = propertySet["Sub Type"];
 
     // Combine Type, SubType, and Language (if present)
     const combined = `${Type}_${SubType}_${Language}`;
@@ -29,15 +36,15 @@ function checkRenameMapOmni(jsonContent) {
       const newValues = renameMap[combined].split("_");
 
       // Update only Type, SubType, and Language
-      jsonContent.PropertySetConfig.Type = newValues[0]; // First value is the Type
+      propertySet.Type = newValues[0]; // First value is the Type
 
       if (newValues.length > 2) {
         // SubType is all values between first and last
-        jsonContent.PropertySetConfig["Sub Type"] = newValues
+        propertySet["Sub Type"] = newValues
           .slice(1, -1)
           .join("_");
         // Last value is Language
-        jsonContent.PropertySetConfig.Language =
+        propertySet.Language =
           newValues[newValues.length - 1];
       }
 
@@ -135,7 +142,11 @@ function recursiveCheckAndUpdate(node) {
 // Function to process JSON files
 function processJsonFiles(basePath, callback) {
   fs.readdir(basePath, (err, files) => {
-    if (err) return console.error(`Error reading directory: ${err}`);
+    if (err) {
+      reportError(`Error reading directory: ${err}`);
+      if (callback) callback();
+      return;
+    }
 
     let processingOperations = [];
 
@@ -186,13 +197,12 @@ function processJsonFiles(basePath, callback) {
       );
     });
 
-    Promise.all(processingOperations)
-      .then(() => {
-        if (callback) callback();
-      })
-      .catch((error) => {
-        console.error(error);
-      });
+    Promise.allSettled(processingOperations).then((results) => {
+      results
+        .filter((result) => result.status === 'rejected')
+        .forEach((result) => reportError(result.reason));
+      if (callback) callback();
+    });
   });
 }
 
@@ -201,12 +211,16 @@ function startProcess(basePath) {
   try {
     renameMap = JSON.parse(fs.readFileSync(renameMapPath, "utf8"));
   } catch (err) {
-    console.error(
+    reportError(
       `Could not found rename map json file: ${err}, the process will exit.`
     );
     process.exit(1);
   }
-  let targetDirectories = [basePath + "/OmniScript/", basePath + "/FlexCard/"]; // Add more paths as needed
+  let targetDirectories = [path.join(basePath, "OmniScript"), path.join(basePath, "FlexCard"), path.join(basePath, "VlocityCard")].filter((directory) => {
+    if (fs.existsSync(directory)) return true;
+    console.log(`Folder not found, skipping: ${directory}`);
+    return false;
+  });
   let dirProcessingOperations = [];
 
   targetDirectories.forEach((directory) => {
@@ -219,10 +233,10 @@ function startProcess(basePath) {
 
   Promise.all(dirProcessingOperations)
     .then(() => {
-      console.log("JSON files have been updated based on the rename map.");
+      console.log(process.exitCode ? 'Finished with errors; see the messages above.' : "JSON files have been updated based on the rename map.");
     })
     .catch((error) => {
-      console.error("An error occurred during the process:", error);
+      reportError("An error occurred during the process:", error);
     });
 }
 

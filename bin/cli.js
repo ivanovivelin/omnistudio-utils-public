@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 const { program } = require("commander");
-const path = require("path");
-const { exec } = require("child_process");
+const { version } = require("../package.json");
 const dmUtils = require("../omniUtils/DataRaptor/drUtils.js");
 const dmUtilsReference = require("../omniUtils/DataRaptor/updateDrReferences.js");
 
@@ -14,30 +13,17 @@ const ipUtilsReferences = require("../omniUtils/IntegrationProcedure/updateIpRef
 const omniUtils = require("../omniUtils/OmniScript/omniscriptUtils.js");
 const omniUtilsReferences = require("../omniUtils/OmniScript/updateOmniScriptReferences.js");
 
-program
-  .version("1.0.16")
-  .description("An OmniStudio utility CLI for executing renaming tasks");
+const elementNames = require("../omniUtils/ElementNames/elementNames.js");
 
-function executeScript(scriptRelativePath, basePath) {
-  const scriptPath = path.join(__dirname, scriptRelativePath);
-  exec(`node ${scriptPath} "${basePath}"`, (error, stdout, stderr) => {
-    if (error) {
-      console.error(`exec error: ${error}`);
-      return;
-    }
-    console.log(`stdout: ${stdout}`);
-    if (stderr) {
-      console.error(`stderr: ${stderr}`);
-    }
-  });
-}
+program
+  .version(version)
+  .description("An OmniStudio utility CLI for executing renaming tasks");
 
 program
   .command("rename-dm <basePath>")
   .description("Run command to rename DataMappers")
   .action((basePath) => {
     dmUtils.startProcess(basePath);
-    // executeScript("../omniUtils/DataRaptor/drUtils.js", basePath);
   });
 
 program
@@ -87,6 +73,20 @@ program
   .description("Run command to fix OmniScripts references after renaming")
   .action((basePath) => {
     omniUtilsReferences.startProcess(basePath);
+  });
+
+program
+  .command("scan-element-names <basePath>")
+  .description("List OmniScript and IntegrationProcedure elements whose names contain spaces or special characters")
+  .action((basePath) => {
+    elementNames.scanElementNames(basePath);
+  });
+
+program
+  .command("update-element-names <basePath>")
+  .description("Remove spaces and special characters from OmniScript and IntegrationProcedure element names and update references to them")
+  .action((basePath) => {
+    elementNames.updateElementNames(basePath);
   });
 
 program.parse(process.argv);

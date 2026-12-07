@@ -4,11 +4,11 @@
   "version": "1.0.42",
   "main": "dist/index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test test/cli.test.js",
     "export-omni": "vlocity -sfdx.username fsc-sample -job export.yaml packExport",
     "deploy-omni": "vlocity -sfdx.username fsc-sample -job deploy.yaml packDeploy",
     "build": "webpack",
-    "prepublishOnly": "npm run build && chmod +x dist/cli.js"
+    "prepublishOnly": "npm run build && node -e \"require('fs').chmodSync('dist/cli.js', 0o755)\""
   },
   "bin": {
     "omnistudio-command-exec": "dist/cli.js"
@@ -19,7 +19,7 @@
   "dependencies": {
     "commander": "^12.1.0"
   },
-  "description": "OmniStudio CLI to allow renaming components and updating references.",
+  "description": "OmniStudio CLI to rename components (Core and managed package) and update references, on Windows, macOS and Linux.",
   "devDependencies": {
     "@babel/core": "^7.25.9",
     "@babel/preset-env": "^7.25.9",
@@ -33,5 +33,23 @@
     "README.md",
     "LICENSE"
   ],
-  "keywords": []
+  "keywords": [
+    "omnistudio",
+    "vlocity",
+    "salesforce",
+    "omniscript",
+    "flexcard",
+    "integration-procedure",
+    "dataraptor",
+    "data-mapper",
+    "vbt"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "os": [
+    "darwin",
+    "linux",
+    "win32"
+  ]
 }

@@ -10,6 +10,7 @@ module.exports = {
   output: {
     filename: '[name].js',     // Outputs both dist/index.js and dist/cli.js
     path: path.resolve(__dirname, 'dist'),
+    library: { type: 'commonjs2' }, // keep index.js's module.exports in the bundle
   },
   mode: 'production',
   target: 'node',  // Ensure it's for Node.js

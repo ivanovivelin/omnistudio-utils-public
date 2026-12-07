@@ -1,5 +1,8 @@
 const fs = require('fs');
 const path = require('path');
+const { renamePath } = require('../shared/fileSystem.js');
+const { reportError, readDataPack, removeUnderscores } = require('../shared/dataPack.js');
+const { formatOf } = require('../shared/format.js');
 
 // Load the existing rename map if it exists
 // const renameMapFilePath = './omniUtils/IntegrationProcedure/renameMapIP.json';
@@ -23,7 +26,7 @@ function emptyRenameMapFile() {
     fs.writeFileSync(renameMapPath, '{}', 'utf8');
     console.log(`Rename map file ${renameMapPath} has been emptied.`);
   } catch (err) {
-    console.error(`Error emptying rename map file: ${err}`);
+    reportError(`Error emptying rename map file: ${err}`);
   }
 }
 
@@ -33,45 +36,76 @@ async function saveRenameMap() {
     await fs.promises.writeFile(renameMapPath, JSON.stringify(renameMap, null, 2));
     console.log('Rename map has been saved.');
   } catch (err) {
-    console.error(`Error saving rename map: ${err}`);
+    reportError(`Error saving rename map: ${err}`);
   }
 }
 
-// Function to update JSON content
-function updateJsonContent(content, newFolderName) {
-  const [type, ...subTypeParts] = newFolderName.split('_');
-  content.Type = type;
-  content.SubType = subTypeParts.join('');
+// Function to update JSON content (Core or package field names, whichever the DataPack uses)
+function updateJsonContent(content, newType, newSubType) {
+  const fields = formatOf(content);
+  content[fields.type] = newType;
+  content[fields.subType] = newSubType;
+  // The IP's own key (OmniProcessKey / ProcedureKey__c) is its unique name, Type_SubType
+  if (typeof content[fields.processKey] === 'string' && content[fields.processKey] !== '') {
+    content[fields.processKey] = `${newType}_${newSubType}`;
+  }
   return content;
 }
 
 // Process individual JSON files
-async function processJsonFiles(filePath, newFolderName) {
+async function processJsonFiles(filePath, newType, newSubType) {
   try {
     const data = await fs.promises.readFile(filePath, 'utf8');
     const jsonContent = JSON.parse(data);
-    const updatedContent = updateJsonContent(jsonContent, newFolderName);
+    const updatedContent = updateJsonContent(jsonContent, newType, newSubType);
     await fs.promises.writeFile(filePath, JSON.stringify(updatedContent, null, 2));
     console.log(`Updated JSON file: ${filePath}`);
   } catch (err) {
-    console.error(`Error processing JSON file (${filePath}): ${err}`);
+    reportError(`Error processing JSON file (${filePath}): ${err}`);
   }
 }
 
 // Process folder and its contents
 async function processFolder(basePath, folderName) {
-  const newFolderName = folderName.split('_').shift() + '_' + folderName.split('_').slice(1).join('');
   const oldFolderPath = path.join(basePath, folderName);
+
+  // Type and SubType come from the DataPack, not the folder name, because either one may
+  // contain underscores. The unique name is Type_SubType, so underscores are removed from
+  // each part and the separator between them is kept.
+  let dataPack;
+  try {
+    dataPack = await readDataPack(oldFolderPath);
+  } catch (err) {
+    reportError(`Error reading the DataPack in ${oldFolderPath}: ${err}`);
+    return;
+  }
+  const fields = formatOf(dataPack);
+  const type = dataPack && dataPack[fields.type];
+  const subType = dataPack && dataPack[fields.subType];
+  if (!type || !subType) {
+    reportError(`No DataPack.json with Type and SubType found in ${oldFolderPath}. Skipping it.`);
+    return;
+  }
+
+  const oldName = `${type}_${subType}`;
+  const newType = removeUnderscores(type);
+  const newSubType = removeUnderscores(subType);
+  const newFolderName = `${newType}_${newSubType}`;
   const newFolderPath = path.join(basePath, newFolderName);
 
   // Skip folders that are already renamed
-  if (renameMap[folderName]) {
+  if (renameMap[oldName]) {
     console.log(`Skipping already renamed folder: ${folderName}`);
     return;
   }
 
   // Add to rename map
-  renameMap[folderName] = newFolderName;
+  renameMap[oldName] = newFolderName;
+
+  if (newFolderName === folderName) {
+    console.log(`No renaming needed for: ${folderName}`);
+    return;
+  }
 
   // Check if the target folder already exists
   if (fs.existsSync(newFolderPath)) {
@@ -81,7 +115,7 @@ async function processFolder(basePath, folderName) {
 
   // Rename the folder
   try {
-    await fs.promises.rename(oldFolderPath, newFolderPath);
+    await renamePath(oldFolderPath, newFolderPath);
     console.log(`Renamed folder: ${oldFolderPath} -> ${newFolderPath}`);
 
     // Process JSON files within the folder
@@ -89,12 +123,12 @@ async function processFolder(basePath, folderName) {
     const jsonFiles = files.filter(file => file.endsWith('DataPack.json'));
 
     const fileProcessingOperations = jsonFiles.map(file => {
-      return processJsonFiles(path.join(newFolderPath, file), newFolderName);
+      return processJsonFiles(path.join(newFolderPath, file), newType, newSubType);
     });
 
     await Promise.all(fileProcessingOperations);
   } catch (err) {
-    console.error(`Error renaming or processing folder: ${err}`);
+    reportError(`Error renaming or processing folder: ${err}`);
   }
 }
 
@@ -102,7 +136,14 @@ async function processFolder(basePath, folderName) {
 async function startProcess(basePath) {
   try {
     emptyRenameMapFile();
-    basePath = basePath + '/IntegrationProcedure/';
+    renameMap = {};
+    basePath = path.join(basePath, 'IntegrationProcedure');
+    // An export without this component type has nothing to rename; that is not an error.
+    if (!fs.existsSync(basePath)) {
+      console.log(`No IntegrationProcedure folder found at ${basePath}, nothing to rename.`);
+      await saveRenameMap();
+      return;
+    }
     const folders = await fs.promises.readdir(basePath);
 
     const folderProcessingOperations = folders.map(async (folder) => {
@@ -122,7 +163,7 @@ async function startProcess(basePath) {
     // Save the updated rename map back to the file
     await saveRenameMap();
   } catch (err) {
-    console.error(`Error processing folders: ${err}`);
+    reportError(`Error processing folders: ${err}`);
   }
 }
 

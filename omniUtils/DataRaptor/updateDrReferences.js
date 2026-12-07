@@ -1,5 +1,7 @@
 const fs = require('fs');
 const path = require('path');
+const { reportError } = require('../shared/dataPack.js');
+const { createNameReplacer } = require('../shared/nameReplacer.js');
 
 // Load the rename map
 const renameMapPath = path.resolve(process.cwd(), './omniUtils/DataRaptor/renameMapDR.json');
@@ -10,7 +12,7 @@ const exclusionRules = {
   keysWithChildNodes: [], // Keys with child nodes to exclude
   keysWithoutChildNodes: ['Name'], // Keys without child nodes (simple values) to exclude
   values: [], // Values to exclude from being updated
-  paths: ['OmniProcessElement'] // Paths to exclude from updates
+  paths: ['OmniProcessElement', '%vlocity_namespace%__Element__c'] // Paths to exclude from updates (Core, package)
 };
 
 // Helper function to determine if a key or path should be excluded
@@ -97,15 +99,16 @@ function recursiveUpdate(obj, currentPath = '') {
   return updated;
 }
 
-// Helper function to check if a string contains renameMap keys and replace them
+// Replaces every old name in the string with its new name (longest names first, in one pass)
+let replaceNames = (str) => str;
+// Names of the files in the folder being processed. A value equal to one of them is a link to that
+// file (for example PropertySetConfig or CustomJavaScript), so it is never rewritten.
+let siblingFiles = new Set();
 function replaceMatchingSubstring(str) {
-  let updatedStr = str;
-  Object.keys(renameMap).forEach((key) => {
-    if (str.includes(key)) {
-      updatedStr = updatedStr.split(key).join(renameMap[key]);
-    }
-  });
-  return updatedStr;
+  if (siblingFiles.has(str)) {
+    return str;
+  }
+  return replaceNames(str);
 }
 
 // Helper function to check if a string is valid JSON
@@ -125,7 +128,11 @@ function tryParseJson(str) {
 // Function to process JSON files
 function processJsonFiles(basePath, callback) {
   fs.readdir(basePath, (err, files) => {
-    if (err) return console.error(`Error reading directory: ${err}`);
+    if (err) {
+      reportError(`Error reading directory: ${err}`);
+      if (callback) callback();
+      return;
+    }
 
     let processingOperations = [];
 
@@ -150,6 +157,7 @@ function processJsonFiles(basePath, callback) {
               }
 
               // Use the recursive update function to check and update all references
+              siblingFiles = new Set(files);
               const updated = recursiveUpdate(jsonContent);
 
               if (updated) {
@@ -168,13 +176,12 @@ function processJsonFiles(basePath, callback) {
       }));
     });
 
-    Promise.all(processingOperations)
-      .then(() => {
-        if (callback) callback();
-      })
-      .catch((error) => {
-        console.error(error);
-      });
+    Promise.allSettled(processingOperations).then((results) => {
+      results
+        .filter((result) => result.status === 'rejected')
+        .forEach((result) => reportError(result.reason));
+      if (callback) callback();
+    });
   });
 }
 
@@ -182,11 +189,16 @@ function processJsonFiles(basePath, callback) {
 function startProcess(basePath) {
   try {
     renameMap = JSON.parse(fs.readFileSync(renameMapPath, 'utf8'));
+    replaceNames = createNameReplacer(renameMap, { wholeName: true });
   } catch (err) {
-    console.error(`Could not found rename map json file: ${err}, the process will exit.`);
+    reportError(`Could not found rename map json file: ${err}, the process will exit.`);
     process.exit(1);
   }
-  let targetDirectories = [ basePath + '/FlexCard/', basePath + '/OmniScript/', basePath + '/IntegrationProcedure/']
+  let targetDirectories = [ path.join(basePath, 'FlexCard'), path.join(basePath, 'VlocityCard'), path.join(basePath, 'OmniScript'), path.join(basePath, 'IntegrationProcedure')].filter((directory) => {
+    if (fs.existsSync(directory)) return true;
+    console.log(`Folder not found, skipping: ${directory}`);
+    return false;
+  });
   let dirProcessingOperations = [];
 
   targetDirectories.forEach((directory) => {
@@ -197,10 +209,10 @@ function startProcess(basePath) {
 
   Promise.all(dirProcessingOperations)
     .then(() => {
-      console.log('JSON files have been updated based on the rename map.');
+      console.log(process.exitCode ? 'Finished with errors; see the messages above.' : 'JSON files have been updated based on the rename map.');
     })
     .catch((error) => {
-      console.error('An error occurred during the process:', error);
+      reportError('An error occurred during the process:', error);
     });
 }
 
