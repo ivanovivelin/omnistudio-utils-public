@@ -1,7 +1,7 @@
 {
   "name": "@iivanov/omnistudio-utils",
   "homepage": "https://github.com/ivanovivelin/omnistudio-utils-public",
-  "version": "1.0.42",
+  "version": "1.1.0",
   "main": "dist/index.js",
   "scripts": {
     "test": "node --test test/cli.test.js",
