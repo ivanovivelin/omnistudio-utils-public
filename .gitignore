@@ -6,8 +6,6 @@ VlocityBuildErrors.yaml
 node_modules
 .vscode
 .sfdx
-omniUtils
-bin
-package-lock.json
-VlocityBuildErrors.log
-index.js
+.DS_Store
+.sf
+vlocityBIM

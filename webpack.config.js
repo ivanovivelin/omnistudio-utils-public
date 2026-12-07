@@ -1,36 +1,36 @@
 const path = require('path');
 const TerserPlugin = require('terser-webpack-plugin');
-const webpack = require('webpack');
+const webpack = require('webpack'); // Add this to use BannerPlugin
 
 module.exports = {
   entry: {
-    index: './index.js', 
-    cli: './bin/cli.js', 
+    index: './index.js',  // Your main entry point
+    cli: './bin/cli.js',      // Your CLI entry point
   },
   output: {
-    filename: '[name].js', 
+    filename: '[name].js',     // Outputs both dist/index.js and dist/cli.js
     path: path.resolve(__dirname, 'dist'),
   },
   mode: 'production',
-  target: 'node', 
+  target: 'node',  // Ensure it's for Node.js
   optimization: {
     minimize: true,
     minimizer: [
       new TerserPlugin({
         terserOptions: {
           output: {
-            comments: false,  
+            comments: false,  // Strip all comments except the shebang
           },
         },
-        extractComments: false,  
+        extractComments: false,  // Do not extract comments into separate files
       }),
     ],
   },
   plugins: [
     new webpack.BannerPlugin({
       banner: '#!/usr/bin/env node',
-      raw: true,  
-      entryOnly: true,  
+      raw: true,  // Ensure this is added as a raw string, not a comment
+      entryOnly: true,  // Only add this to the entry point (cli.js)
     }),
   ],
   externals: {
